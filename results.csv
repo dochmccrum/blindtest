@@ -1,0 +1,16 @@
+timestamp,session_id,filename,bot_audio,human_audio,user_choice,bot_is_higher_quality,human_is_higher_quality,no_difference
+2026-04-20 14:57:33,8mmfczph71i,b-1.mp3,/audio/bot/b-1.mp3,/audio/human/b-1.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,d-2.mp3,/audio/bot/d-2.mp3,/audio/human/d-2.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,a-1.mp3,/audio/bot/a-1.mp3,/audio/human/a-1.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,eh-1.mp3,/audio/bot/eh-1.mp3,/audio/human/eh-1.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,a-2.mp3,/audio/bot/a-2.mp3,/audio/human/a-2.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,g-1.mp3,/audio/bot/g-1.mp3,/audio/human/g-1.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,d-1.mp3,/audio/bot/d-1.mp3,/audio/human/d-1.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,b-2.mp3,/audio/bot/b-2.mp3,/audio/human/b-2.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,g-2.mp3,/audio/bot/g-2.mp3,/audio/human/g-2.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,d-3.mp3,/audio/bot/d-3.mp3,/audio/human/d-3.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,b-3.mp3,/audio/bot/b-3.mp3,/audio/human/b-3.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,eh-2.mp3,/audio/bot/eh-2.mp3,/audio/human/eh-2.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,g-3.mp3,/audio/bot/g-3.mp3,/audio/human/g-3.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,eh-3.mp3,/audio/bot/eh-3.mp3,/audio/human/eh-3.mp3,none,0,0,1
+2026-04-20 14:57:33,8mmfczph71i,a-3.mp3,/audio/bot/a-3.mp3,/audio/human/a-3.mp3,none,0,0,1

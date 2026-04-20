@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Quality Comparison</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f7f9fc; color: #333; display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+        .container { background-color: white; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); padding: 40px; max-width: 600px; width: 100%; text-align: center; }
+        h1 { margin-top: 0; color: #2c3e50; }
+        .instruction { font-size: 1.1em; margin-bottom: 30px; color: #7f8c8d; }
+        .audio-section { display: flex; justify-content: space-around; margin-bottom: 30px; }
+        .audio-player { flex: 1; padding: 10px; }
+        .audio-player h3 { color: #34495e; }
+        button { background-color: #3498db; color: white; border: none; padding: 12px 24px; font-size: 1em; border-radius: 6px; cursor: pointer; transition: background-color 0.3s; margin: 5px; }
+        button:hover { background-color: #2980b9; }
+        .btn-none { background-color: #95a5a6; }
+        .btn-none:hover { background-color: #7f8c8d; }
+        .progress { color: #bdc3c7; font-size: 0.9em; margin-top: 20px; }
+        #welcome-screen, #test-screen, #outro-screen { display: none; }
+        #welcome-screen { display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="welcome-screen">
+        <h1>Blind Audio Test</h1>
+        <p class="instruction">You will listen to pairs of audio clips. For each pair, please listen to both options and select which one is higher quality, or indicate if there is no difference.</p>
+        <button id="start-btn">Start Test</button>
+    </div>
+
+    <div id="test-screen">
+        <h1>Which is higher quality?</h1>
+        <p class="instruction">Listen to both Audio A and Audio B.</p>
+        
+        <div class="audio-section">
+            <div class="audio-player">
+                <h3>Audio A</h3>
+                <audio id="audio-a" controls></audio>
+            </div>
+            <div class="audio-player">
+                <h3>Audio B</h3>
+                <audio id="audio-b" controls></audio>
+            </div>
+        </div>
+        
+        <div class="buttons">
+            <button id="btn-a">Audio A is Better</button>
+            <button id="btn-none" class="btn-none">No Difference</button>
+            <button id="btn-b">Audio B is Better</button>
+        </div>
+        
+        <div class="progress" id="progress-text">Pair 1 of X</div>
+    </div>
+
+    <div id="outro-screen">
+        <h1>Thank You!</h1>
+        <p class="instruction">Your responses have been recorded successfully. You may safely close this window.</p>
+    </div>
+</div>
+
+<script>
+    let sessionID = Math.random().toString(36).substring(2, 15);
+    let pairs = [];
+    let currentPairIndex = 0;
+    let currentMapping = {}; // A vs B mapping (which is bot, which is human)
+    let userResults = [];
+
+    const startBtn = document.getElementById('start-btn');
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const testScreen = document.getElementById('test-screen');
+    const outroScreen = document.getElementById('outro-screen');
+    
+    const audioA = document.getElementById('audio-a');
+    const audioB = document.getElementById('audio-b');
+    const btnA = document.getElementById('btn-a');
+    const btnB = document.getElementById('btn-b');
+    const btnNone = document.getElementById('btn-none');
+    const progressText = document.getElementById('progress-text');
+
+    startBtn.addEventListener('click', async () => {
+        startBtn.disabled = true;
+        startBtn.innerText = "Loading...";
+        
+        try {
+            const resp = await fetch('/api/pairs');
+            const data = await resp.json();
+            
+            pairs = data.pairs;
+            if(pairs.length === 0) {
+                alert("No audio pairs found!");
+                return;
+            }
+            
+            // Start the test
+            welcomeScreen.style.display = 'none';
+            testScreen.style.display = 'block';
+            loadPair();
+            
+        } catch (e) {
+            console.error(e);
+            alert("Error loading audio files.");
+            startBtn.disabled = false;
+            startBtn.innerText = "Start Test";
+        }
+    });
+
+    function loadPair() {
+        // Reset audios
+        audioA.pause();
+        audioA.currentTime = 0;
+        audioB.pause();
+        audioB.currentTime = 0;
+        
+        const pair = pairs[currentPairIndex];
+        progressText.innerText = `Pair ${currentPairIndex + 1} of ${pairs.length}`;
+        
+        // Randomize whether Bot is A or B
+        const botIsA = Math.random() < 0.5;
+        
+        if (botIsA) {
+            audioA.src = pair.bot_url;
+            audioB.src = pair.human_url;
+            currentMapping = { A: "bot", B: "human" };
+        } else {
+            audioA.src = pair.human_url;
+            audioB.src = pair.bot_url;
+            currentMapping = { A: "human", B: "bot" };
+        }
+    }
+
+    function recordChoice(choiceStr) {
+        const pair = pairs[currentPairIndex];
+        
+        let actualChoice;
+        if (choiceStr === 'A') {
+            actualChoice = currentMapping.A;
+        } else if (choiceStr === 'B') {
+            actualChoice = currentMapping.B;
+        } else {
+            actualChoice = 'none'; // No difference
+        }
+        
+        userResults.push({
+            filename: pair.filename,
+            bot_url: pair.bot_url,
+            human_url: pair.human_url,
+            choice: actualChoice
+        });
+        
+        currentPairIndex++;
+        
+        if (currentPairIndex < pairs.length) {
+            loadPair();
+        } else {
+            finishTest();
+        }
+    }
+    
+    btnA.addEventListener('click', () => recordChoice('A'));
+    btnB.addEventListener('click', () => recordChoice('B'));
+    btnNone.addEventListener('click', () => recordChoice('none'));
+    
+    async function finishTest() {
+        testScreen.style.display = 'none';
+        
+        try {
+            await fetch('/api/submit', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    session_id: sessionID,
+                    results: userResults
+                })
+            });
+            outroScreen.style.display = 'block';
+        } catch (e) {
+            console.error(e);
+            alert("There was an error saving your results. Please contact the researcher.");
+        }
+    }
+
+</script>
+</body>
+</html>
