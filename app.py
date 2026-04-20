@@ -7,8 +7,8 @@ from flask import Flask, render_template, request, jsonify, send_from_directory
 app = Flask(__name__)
 
 # Directories
-BOT_DIR = "Mp3s - bot"
-HUMAN_DIR = "mp3s - human"
+BOT_DIR = "Mp3s - bot - cleaned"
+HUMAN_DIR = "mp3s - human - cleaned"
 DATA_DIR = os.environ.get("DATA_DIR", ".")
 RESULTS_FILE = os.path.join(DATA_DIR, "results.csv")
 
